@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 등심 단면: 지방 테두리, 알등심, 새우살, 노란 떡심 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FBE9DF" android:pathData="M30,50C31,36 44,28 58,29C73,30 82,41 81,54C80,68 70,79 57,78C49,77 47,71 40,69C32,66 29,59 30,50Z" />
+    <path android:fillColor="#E4555D" android:pathData="M36,45C39,36 48,32 58,33C70,34 77,43 77,53C77,60 74,66 70,69C71,56 66,44 54,42C47,41 41,42 36,45Z" />
+    <path android:fillColor="#C92A35" android:pathData="M35,51C39,45 49,44 56,47C65,51 68,61 65,70C62,74 57,74 53,72C49,69 46,66 41,64C36,62 33,56 35,51Z" />
+    <path android:strokeColor="#FBE9DF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M41,52L47,55L46,60M53,51L55,57L61,60M50,64L56,65L58,70M55,37L61,39M67,41L71,47M72,53L73,59" />
+    <path android:fillColor="#F3C01C" android:pathData="M33,58C35,57 37,60 39,63C41,66 38,67 36,65C34,63 32,60 33,58Z" />
+</vector>

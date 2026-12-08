@@ -1,0 +1,12 @@
+# 앱에 쓰지 않는 자르기 전 캡처
+/원본캡처/
+# 안드로이드 빌드 결과와 PC별 설정
+.gradle/
+build/
+local.properties
+.idea/
+*.apk
+# 서명 비밀정보 (절대 커밋 금지)
+key.properties
+*.jks
+*.keystore

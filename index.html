@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꼬기꼬기</title>
+<meta name="claude:search" content="소고기 부위 도감이자 구매 기록장. 소 그림에서 부위나 용도를 누르면 세부 부위, 영어 이름, 고르는 법이 나온다. 등심은 등뼈 1~13번을 눌러 단면 그림을 실물과 비교하며 몇 번쯤인지 찾는다. 산 고기의 사진, 날짜, 가게, 가격과 맛 평가를 남긴다. 정육 가이드, 고기 일기.">
+<style>
+/* VOICE 일상에서 쓰는 도감
+   IDEA 정육점 진열대 위의 단면 한 장
+   PICTURE 누르면 켜지는 소, 번호에 따라 바뀌는 등심 단면
+   COLOUR 정육점 빨강, 흰 지방색, 떡심 노랑
+   TYPE Black Han Sans + Noto Sans KR
+   LAYOUT 세 화면: 부위 찾기, 등심 번호, 내 기록 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0d0e);--ink:light-dark(#2a0f10,#fbeeea);--sub:light-dark(#6d4a49,#d3b3ae);--red:light-dark(#b3141d,#ff8b8d);--tray:light-dark(#f7dfdb,#33181a);--line:light-dark(#dfb9b3,#5d3335);--good:light-dark(#0b6b4f,#5fd3a8);--bad:light-dark(#5b4a8a,#b9a6f2);--star:light-dark(#a86400,#f3c01c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Black Han Sans","Malgun Gothic",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:30px}h2{font-size:32px}h3{font-size:22px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.w{max-width:1140px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:#b3141d;color:#fff;position:sticky;top:0;z-index:5}
+header .w{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center;padding-block:8px 0}
+nav{display:flex;gap:2px;margin-left:auto}nav a{color:#fff;text-decoration:none;padding:10px 14px 12px;border-bottom:4px solid transparent;white-space:nowrap}nav a[aria-current]{border-color:#f3c01c;font-weight:700}header :focus-visible{outline-color:#fff}
+section{padding-block:clamp(22px,3.5vw,44px)}.tray{background:var(--tray)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chip,.btn{min-height:44px;padding:6px 15px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border-radius:10px;font-weight:700}.btn.main{background:#b3141d;border-color:#b3141d;color:#fff}
+.en,.note{color:var(--sub);font-size:14px}.note{margin-top:12px}
+.lead{margin-top:6px;max-width:66ch}
+a{color:var(--red)}
+.side{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:14px}
+.cut,.cow{display:block;width:100%;height:auto}
+.cut .m{transition:opacity .2s}.tapme .m{cursor:pointer}.cut .dim{opacity:.38}.cut .dim[data-k=lig]{opacity:.9}html{scroll-padding-top:64px}
+.cut text,.cow text{font:700 23px "Noto Sans KR","Malgun Gothic",sans-serif;fill:#fff;stroke:#3a0709;stroke-width:5px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+svg,svg *{-webkit-tap-highlight-color:transparent}.cow{user-select:none;-webkit-user-select:none}.reg,.reg:focus,.reg:focus-visible,.cut .m,.cut .m:focus,.cut .m:focus-visible{outline:none}.cut .m:focus-visible>path:first-child{stroke:var(--ink);stroke-width:9}
+.reg{cursor:pointer}.reg path{fill:#c4323a;stroke:#f8e6dc;stroke-width:4;transition:fill .18s}.reg.off path{fill:#a98f88}@media(hover:hover){.reg:hover path{fill:#e0565d}.reg.off:hover path{fill:#bda49d}}.reg:active path{fill:#f3c01c}.reg:focus-visible path{stroke:#2a0f10;stroke-width:8}
+.lift{pointer-events:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 7px #3a0709b0)}.lift path{fill:#f0a91b}.pop{animation:pop .34s cubic-bezier(.3,1.7,.5,1) both}@keyframes pop{from{transform:scale(.94)}to{transform:scale(1.05)}}.cow text{transition:font-size .18s}.cow text.on{font-size:28px}
+.cow text.off{opacity:.55}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(148px,100%),1fr));gap:6px;margin-top:10px}
+.item{display:flex;gap:9px;align-items:center;text-align:left;width:100%;min-height:50px;padding:4px 8px 4px 4px;border:0;border-radius:10px;background:var(--bg);line-height:1.25;font-size:15px;transition:transform .12s}.item:active{transform:scale(.97)}.item .th{flex:none;width:50px}.item img{flex:none;width:50px;height:42px;object-fit:cover;border-radius:7px;background:#fff}.item[aria-pressed=true]{background:var(--ink);color:var(--bg)}.list p{grid-column:1/-1}
+.tag{display:inline-block;font-weight:700;font-size:15px;border-radius:6px;padding:3px 10px;color:var(--bg);background:var(--good)}
+.tag.mid{background:var(--sub)}
+.best{--v:#0b6b4f;--vt:#fff}.good{--v:#86cf7c;--vt:#12300f}.ok{--v:#f6d23c;--vt:#3b2c00}.meh{--v:#f2914a;--vt:#3a1700}.bad{--v:#5b4a8a;--vt:#fff}.lean{--v:#8cc4ee;--vt:#0b2a42}
+.tag.best,.tag.good,.tag.ok,.tag.meh,.tag.bad,.tag.lean{background:var(--v);color:var(--vt)}
+.v-best{--v:#0b6b4f}.v-good{--v:#86cf7c}.v-ok{--v:#f6d23c}.v-meh{--v:#f2914a}.v-bad{--v:#5b4a8a}.v-lean{--v:#8cc4ee}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border-radius:4px;background:var(--v)}
+.spine{display:grid;grid-template-columns:104px minmax(0,1fr) 104px;gap:6px;align-items:end;margin-top:14px}.nb{display:grid;align-content:center;height:54px;padding:4px 10px;border-radius:8px;border:1.5px dashed var(--sub);color:var(--ink);text-decoration:none;line-height:1.25;text-align:center}.nb span{font-size:13px;color:var(--sub)}
+.zones{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin-bottom:4px;font-size:14px;text-align:center}.zones span{border-bottom:3px solid var(--ink);padding-bottom:2px}.bones button:nth-child(5),.bones button:nth-child(9){margin-right:3px}
+.where{font-weight:700;color:var(--red)}.sub{margin-top:24px}
+.gp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.gp.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.gp figure{margin:0}.gp img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line)}.gp figcaption{font-size:14px;font-weight:700;margin-top:4px}
+.tmap,.lmap{margin-top:12px}.tmap>svg,.lmap>svg{display:block;width:100%;height:auto;background:#fff;border-radius:12px}.tmap text,.lmap text{font:700 42px "Noto Sans KR","Malgun Gothic",sans-serif;fill:#fff;stroke:#1d0505;stroke-width:9px;paint-order:stroke;text-anchor:middle;pointer-events:none}.lmap .s{font-size:32px}
+.tz{cursor:pointer}.tz path{fill:var(--v);fill-opacity:.12;stroke:var(--v);stroke-width:5;stroke-linejoin:round;transition:fill-opacity .2s}.tz:hover path{fill-opacity:.3}.tz.on path{fill-opacity:.45;stroke-width:11}
+.tsec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.tsec button{border:3px solid transparent;border-top:8px solid var(--v);border-radius:10px;background:none;padding:4px;display:grid;justify-items:center;gap:4px;align-content:start}.tsec button[aria-pressed=true]{border-color:var(--v);background:var(--tray)}.tsec .tag{font-size:14px;padding:2px 7px}
+#cut .info{background:var(--tray)}#cut .info .cut{max-width:360px;margin:auto}.tphoto{margin-top:10px}.tphoto svg path{stroke-width:5;stroke-linejoin:round}.photo svg[hidden]{display:none}
+.sl{fill:var(--v);fill-opacity:.2;stroke:#fff;stroke-opacity:.7;stroke-width:2;cursor:pointer}.sl:hover{fill-opacity:.5}.sl.on{fill-opacity:.6}.cutl{fill:none;stroke:#1d0505;stroke-width:6;stroke-dasharray:14 9;pointer-events:none}.cur{fill:none;stroke:#1d0505;stroke-width:8;stroke-linejoin:round;pointer-events:none}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;margin-top:16px}.cmp figure{margin:0}.cmp .cut{max-width:420px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:16px 0 0}dt{font-weight:700}dt.g{color:var(--good)}dt.b{color:var(--bad)}dd{margin:0}
+.bones{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.bones button{position:relative;height:54px;border:0;border-radius:8px;background:var(--v);color:var(--vt);font-weight:700;font-size:18px;padding:0;transition:transform .15s}
+.bones .out{opacity:.28}
+.bones button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--tray),0 0 0 5px var(--ink);transform:translateY(-3px);z-index:1}
+.bones i{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#f3c01c;box-shadow:0 0 0 1px #5c3b00}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--sub);margin-top:4px}
+.info{background:var(--bg);border-radius:14px;padding:16px 18px;margin-top:14px}.info .tag{margin-block:8px}.pick{margin-top:8px;font-weight:700}
+.mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center}.mine img{width:100%;max-height:420px;object-fit:contain;border-radius:10px}
+.find{background:var(--bg);border-radius:14px;padding:14px 18px 18px;margin-top:12px}.find p{font-weight:700;margin-top:10px}.find .row{margin-top:4px}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-block:12px}.strip button{flex:0 0 190px;scroll-snap-align:start;border:3px solid transparent;border-radius:12px;background:none;padding:6px;text-align:center}.strip button[aria-pressed=true]{border-color:var(--red)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.pack{border:3px solid transparent;border-radius:14px;background:var(--bg);padding:10px;text-align:center}.pack:hover{border-color:var(--line)}.pack.ok{border-color:var(--good)}.pack.no{border-color:var(--bad)}.pack b{display:block}
+.screen{aspect-ratio:16/9;background:#1a0809;border-radius:12px;overflow:hidden;margin-top:12px;color:#fff;display:grid;place-items:center}.screen>*{width:100%;height:100%;border:0}.screen p{display:grid;place-items:center;padding:16px;text-align:center}
+.still{margin:0 0 12px}.ref img{max-height:300px;object-fit:contain}.still img{display:block;width:100%;max-width:900px;height:auto;border-radius:12px;background:#000}.sh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.sh.n1{grid-template-columns:minmax(0,480px)}.sh.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.shot{margin:0}.shot>div{background:#140708;border-radius:12px;border:4px solid var(--v);overflow:hidden;aspect-ratio:var(--ar);display:grid}.shot svg{display:block;width:100%;height:100%;min-height:0}.shot text{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:700;fill:#fff;stroke:#1d0505;paint-order:stroke;text-anchor:middle;stroke-linejoin:round}.shot figcaption{margin-top:6px;font-size:15px;line-height:1.5}.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:8px;margin-top:12px}.vids a{display:block;padding:11px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}.vids span{display:block;color:var(--sub);font-size:14px}
+.shots{display:flex;gap:10px;overflow-x:auto;margin-top:12px;padding-bottom:6px}.shots button{flex:0 0 160px;border:0;background:none;padding:0;text-align:left;font-size:14px}.shots img{display:block;width:160px;height:120px;object-fit:cover;border-radius:10px;margin-bottom:4px}
+.photo{position:relative}.photo img,.photo svg{display:block;width:100%;height:auto;border-radius:12px}.photo svg{position:absolute;inset:0}.photo text{font:700 34px "Noto Sans KR","Malgun Gothic",sans-serif;fill:#fff;stroke:#1d0505;stroke-width:8px;paint-order:stroke;text-anchor:middle}
+.logs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px;margin-top:18px}
+.rec{display:flex;flex-direction:column;gap:5px}.rec .pics{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;background:var(--tray);aspect-ratio:4/3}.rec img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.rec .none{margin:auto;color:var(--sub)}.rec .rv{white-space:pre-wrap;overflow-wrap:anywhere}.stars{color:var(--star);font-size:20px;letter-spacing:2px;line-height:1.2}
+.wait{font-weight:700;color:var(--red)}
+.empty{max-width:60ch;padding-block:20px}
+dialog{border:0;border-radius:16px;padding:0;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1a0809b3}
+form{padding:20px;display:grid;gap:14px}form label,fieldset{display:block;border:0;margin:0;padding:0;font-weight:700}legend{padding:0}
+form input,form select,form textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:9px 12px;font-size:16px;font-weight:400;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ups{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ups div{position:relative}.ups img{display:block;width:104px;height:104px;object-fit:cover;border-radius:10px}.ups div button{position:absolute;right:0;bottom:0;min-height:36px;border:0;border-radius:10px 0;background:#2a0f10;color:#fff;font-size:14px;padding:4px 10px}
+.add{width:104px;height:104px;border:2px dashed var(--sub);border-radius:10px;background:none;font-weight:700}
+.rate{display:flex;gap:2px;margin-top:2px}.rate button{width:48px;height:48px;border:0;background:none;font-size:32px;line-height:1;color:var(--line);padding:0}.rate button.y{color:var(--star)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.foot .l{margin-right:auto}.err{color:var(--red);font-weight:700}
+@media(min-width:1080px){#v-cuts{background:linear-gradient(90deg,var(--tray) 50%,var(--bg) 50%)}.browse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:1500px;margin:auto}.browse>section{padding-block:18px}.browse .w{max-width:none;padding-inline:24px}.pickp{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 56px);overflow-y:auto;background:none}.browse .side{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}.browse h2{font-size:28px}.browse .pickp .chip{min-height:38px;padding:4px 11px;font-size:15px}.browse .pickp .row{gap:6px}#cow .cow{max-width:min(100%,62vh);margin:auto}.list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.spine{grid-template-columns:repeat(2,minmax(0,1fr))}.mid13{grid-column:1/-1;grid-row:1}.zones{font-size:13px}.zones b{display:block}.nb{height:46px}.nb.r{grid-column:2}.tmap text{font-size:58px}.lmap text{font-size:50px}.lmap .s{font-size:40px}.gp.n3{gap:6px}.sh.n3{grid-template-columns:minmax(0,1fr)}.sh{gap:8px}.shot figcaption{font-size:14px}.shot .tag{font-size:13px;padding:2px 7px}.gp figcaption{font-size:13px}.tsec .tag{font-size:13px}.list{grid-template-columns:repeat(2,minmax(0,1fr))}.cow text.on{font-size:34px}html{scroll-padding-top:104px}.side{grid-template-columns:minmax(0,1fr);gap:14px}h2{font-size:27px}h1{font-size:26px}nav{margin:0 -8px;width:calc(100% + 16px)}nav a{flex:1;text-align:center;padding:7px 4px 9px}.bones button{height:50px;font-size:15px}.two{gap:8px}.pack{padding:5px}.cut text{font-size:28px}.cow text:not(.on){font-size:29px}.bones button{font-size:16px!important}.strip button{flex-basis:160px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+</style>
+
+</head><body>
+<header><div class="w"><h1>꼬기꼬기</h1><nav aria-label="화면"><a href="#cuts">부위 찾기</a><a href="#loin">등심 번호</a><a href="#log">내 기록</a></nav></div></header>
+
+<main id="v-cuts">
+<div class="browse">
+<section class="tray pickp"><div class="w">
+  <h2>오늘 뭐 해 먹을까요?</h2>
+  <div class="row" id="uses" role="group" aria-label="용도"></div>
+  <div class="side"><div id="cow"></div><div><h3 id="lname"></h3><div class="list" id="list"></div></div></div>
+</div></section>
+<section id="detail"><div class="w">
+  <div id="cut"></div>
+  <div id="cutscene"></div>
+  <div id="cutmine"></div>
+</div></section>
+</div>
+</main>
+
+<main id="v-loin" hidden>
+<section class="tray"><div class="w">
+  <h2>이 등심, 몇 번 뼈쯤일까요?</h2>
+  <p class="lead">번호를 하나씩 눌러 앞에 있는 고기와 닮은 단면을 찾으세요.</p>
+  <div class="row"><button class="btn main" id="shoot">내 고기 사진 띄우기</button><button class="btn" id="fbtn" aria-expanded="false" aria-controls="find">보이는 특징으로 찾기</button><input type="file" id="cmpfile" accept="image/*" hidden></div>
+  <div class="find" id="find" hidden></div>
+  <div class="spine"><a href="#cuts" data-go="neck" class="nb l"><b>← 목심</b><span>목뼈 1~7번</span></a>
+    <div class="mid13"><div class="zones"><span style="grid-column:span 5"><b>윗등심</b> 1~5번</span><span style="grid-column:span 4"><b>꽃등심</b> 6~9번</span><span style="grid-column:span 4"><b>아래등심</b> 10~13번</span></div>
+    <div class="bones" id="bones" role="group" aria-label="등뼈 번호"></div></div>
+    <a href="#cuts" data-go="strip" class="nb r"><b>채끝 →</b><span>허리뼈</span></a></div>
+  <div class="legend" id="legend"></div>
+  <div class="row" aria-live="polite"><h2 id="bname"></h2><span id="bv"></span></div>
+  <div class="side">
+    <div><div id="big" class="tapme"></div>
+      <div class="row"><button class="chip" id="tint" aria-pressed="false">부위별로 색칠</button><button class="chip" id="flip" aria-pressed="false">위아래 뒤집기</button><button class="chip" id="mir" aria-pressed="false">좌우 뒤집기</button></div></div>
+    <div><div id="lmap"></div><p id="bd"></p><p class="note" id="bn"></p><div class="info" id="info" aria-live="polite"></div></div>
+  </div>
+</div></section>
+<section><div class="w"><h2 id="sct"></h2><div id="scene"></div><div id="bonemine"></div></div></section>
+<section class="tray"><div class="w">
+  <h2>한 근육을 끝까지 따라가 보기</h2><div class="row" id="follow"></div><p class="lead" id="ftext"></p><div class="strip" id="strip"></div>
+</div></section>
+<section><div class="w"><h2>같은 값이면 어느 팩을 집을까요?</h2><div class="row" id="qs"></div><div class="two" id="packs"></div><div id="ans" aria-live="polite" style="margin-top:12px"></div></div></section>
+<section class="tray"><div class="w side" style="align-items:center;margin-block:0">
+  <div class="photo"><img src="img/ribeye.jpg" width="1024" height="768" loading="lazy" alt="채끝 쪽 꽃등심 스테이크 실물 사진"><svg id="ov" viewBox="0 0 1024 768" aria-hidden="true"></svg></div>
+  <div><h2>실물 사진에서 찾기</h2><p style="margin-top:8px">새우살이 오른쪽 가장자리를 얇게 감싸고 알등심이 대부분입니다. 떡심도 보이지 않으니 12번에 가까운 단면입니다.</p>
+    <div class="row"><button class="chip" id="ovb" aria-pressed="true">표시 보기</button></div>
+    <p class="note">사진: Maggie Osterberg, <a href="https://commons.wikimedia.org/wiki/File:Ribeye-MCB-MaggieO.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>. 부위 표시를 덧그렸으며 같은 조건으로 공유합니다. 미국산 초이스 등급입니다.</p></div>
+</div></section>
+</main>
+
+<main id="v-log" hidden>
+<section><div class="w">
+  <div class="row" style="margin:0;justify-content:space-between"><h2>내가 산 고기</h2><button class="btn main" id="new">고기 기록하기</button></div>
+  <p class="note" id="where"></p>
+  <div class="row" id="lf"></div>
+  <div id="logs"></div>
+</div></section>
+</main>
+
+<footer class="tray"><section class="w">
+  <h3>참고한 영상 전체 보기</h3><div class="vids" id="refs"></div>
+  <p class="note">단면 그림은 영상과 자료를 보고 새로 그린 모식도입니다. 근육의 크기와 경계는 소마다, 손질 방법마다 다릅니다. 등심 번호 구분은 국립축산과학원 <a href="https://k-beef.kr/upload/%ED%95%9C%EC%9A%B0%EA%B3%A0%EA%B8%B0%EC%88%98%EC%B6%9C%EA%B7%9C%EA%B2%A9%EC%95%88%EB%82%B4%EC%84%9C_%ED%95%9C%EA%B5%AD%EC%96%B4.pdf">한우고기 수출규격 안내서</a>를 따랐고, 부위 사진도 이 안내서에서 필요한 부분만 잘라 출처를 적고 인용했습니다. 번호별 맛 평가는 영상 속 전문가들의 의견입니다.</p>
+</section></footer>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
+  <h2 id="dt"></h2>
+  <div class="row" id="ftype" style="margin:0"></div>
+  <fieldset><legend>사진</legend><div class="ups" id="ups"></div><input type="file" id="file" accept="image/*" multiple hidden></fieldset>
+  <div class="f2"><label>부위<select id="i-cut"></select></label><label id="l-bone">몇 번 뼈쯤<select id="i-bone"></select></label></div>
+  <div id="buy" style="display:grid;gap:14px">
+    <div class="f2"><label>산 날<input type="date" id="i-date"></label><label>산 곳<input id="i-shop" list="shops" maxlength="60" placeholder="예: 동네 정육점" autocomplete="off"><datalist id="shops"></datalist></label></div>
+    <div class="f2"><label>가격 (원)<input id="i-price" inputmode="numeric" maxlength="10"></label><label>무게 (g)<input id="i-gram" inputmode="numeric" maxlength="7"></label></div>
+    <label>원산지, 등급<input id="i-grade" maxlength="60" placeholder="예: 한우 1++"></label>
+  </div>
+  <label id="l-look">어떻게 생겼나요<textarea id="i-look" rows="2" maxlength="1000" placeholder="예: 새우살이 크고 떡심이 가늘었다"></textarea></label>
+  <div id="taste" style="display:grid;gap:14px">
+    <fieldset><legend>맛 (먹은 뒤에 채워도 됩니다)</legend><div class="rate" id="rate"></div></fieldset>
+    <div id="tri" style="display:grid;gap:10px"></div>
+    <label>맛이 어땠나요<textarea id="i-review" rows="3" maxlength="3000"></textarea></label>
+  </div>
+  <p class="err" id="err" role="alert" hidden></p>
+  <div class="foot"><button type="button" class="btn l" id="del">삭제</button><button type="button" class="btn" id="cancel">닫기</button><button class="btn main" id="save">저장</button></div>
+</form></dialog>
+<script src="data.js?v=16"></script><script src="draw.js?v=16"></script><script src="store.js?v=16"></script><script src="app.js?v=16"></script>
+</body></html>
