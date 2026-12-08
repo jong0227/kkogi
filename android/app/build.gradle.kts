@@ -34,7 +34,7 @@ abstract class CopyWeb : DefaultTask() {
 val webRoot = rootProject.layout.projectDirectory.dir("..")
 val copyWeb = tasks.register<CopyWeb>("copyWeb") {
     root.set(webRoot)
-    web.from(listOf("index.html", "data.js", "draw.js", "store.js", "app.js").map { webRoot.file(it) })
+    web.from(listOf("index.html", "data.js", "draw.js", "store.js", "app.js", "update.js").map { webRoot.file(it) })
     web.from(webRoot.dir("img").asFileTree)
 }
 
@@ -50,8 +50,8 @@ android {
         applicationId = "com.jong0227.kkogi"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     signingConfigs {
@@ -81,4 +81,7 @@ dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.core:core:1.15.0")
     implementation("androidx.activity:activity:1.9.3")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    testImplementation("org.json:json:20240303")
 }

@@ -40,6 +40,7 @@ public class MainActivity extends ComponentActivity {
     private static final String HOME = "https://" + HOST + "/index.html";
 
     private WebView web;
+    private Updater updater;
     private ValueCallback<Uri[]> waiting;
     private File shot;
     private ActivityResultLauncher<Intent> picker;
@@ -123,6 +124,7 @@ public class MainActivity extends ComponentActivity {
             }
         });
 
+        updater = new Updater(this, "https://" + HOST, web);
         if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
     }
 
@@ -195,6 +197,7 @@ public class MainActivity extends ComponentActivity {
         // 카메라로 찍어 잠시 둔 사진을 지운다. 기록에 넣은 사진은 따로 저장돼 있다
         File[] old = new File(getCacheDir(), "shots").listFiles();
         if (isFinishing() && old != null) for (File f : old) f.delete();
+        updater.close();
         web.destroy();
         super.onDestroy();
     }
