@@ -1,4 +1,4 @@
-{const $=i=>document.getElementById(i),{M,S,B,V,P,R,U,D,C,F,Q,FIND,K,G,W,TZ,TS,LZ,X,H,TP,store}=KK;
+{const $=i=>document.getElementById(i),{M,S,B,V,P,R,U,D,C,F,Q,FIND,K,G,W,TZ,TS,LZ,X,H,TP,N,NA,NT,E,store}=KK;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const chip=(k,n,on)=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${!!on}">${n}</button>`;
 // 목록을 다시 그려도 키보드 위치를 잃지 않게 누른 버튼으로 돌아간다
@@ -30,25 +30,41 @@ const loinScene=scene($('scene')),cutScene=scene($('cutscene'));
 
 /* ---------- 내 기록에서 그 부위 사진 모아 보기 ---------- */
 const shots=(f,add)=>{const rs=store.rows.filter(f),t=rs.filter(r=>r.star),av=t.length?(t.reduce((a,r)=>a+r.star,0)/t.length).toFixed(1):0;
- return`<h3 style="margin-top:28px">내 사진과 기록</h3>${t.length?`<p class="lead">${t.length}번 먹어 본 평균 별점 ${av}점</p>`:''}${rs.length?`<div class="shots">${rs.map(r=>`<button data-rec="${esc(r.id)}">${r.photos?.[0]?`<img src="${store.url(r.photos[0])}" alt="">`:''}${esc(r.type==='ref'?r.look||'참고 사진':[r.date,r.shop].filter(Boolean).join(' ')||'산 고기')}${r.star?` <span class="stars" style="font-size:14px">★${r.star}</span>`:''}</button>`).join('')}</div>`:'<p class="lead">아직 없습니다. 산 고기나 참고할 캡처를 올리면 여기에 함께 나옵니다.</p>'}<div class="row"><button class="btn" data-add="${add}">사진 올리기</button></div>`};
+ return`<h3>내 사진과 기록</h3>${t.length?`<p class="lead">${t.length}번 먹어 본 평균 별점 ${av}점</p>`:''}${rs.length?`<div class="shots">${rs.map(r=>`<button data-rec="${esc(r.id)}">${r.photos?.[0]?`<img src="${store.url(r.photos[0])}" alt="">`:''}${esc(r.type==='ref'?r.look||'참고 사진':[r.date,r.shop].filter(Boolean).join(' ')||'산 고기')}${r.star?` <span class="stars" style="font-size:14px">★${r.star}</span>`:''}</button>`).join('')}</div>`:'<p class="lead">아직 없습니다. 산 고기나 참고할 캡처를 올리면 여기에 함께 나옵니다.</p>'}<div class="row"><button class="btn" data-add="${add}">사진 올리기</button></div>`};
 
 /* ---------- 부위 찾기 ---------- */
 let use=null,reg='안심',cid='tender';
 const cuts=()=>P.filter(p=>use?p.u.includes(use)&&(!reg||p.r===reg):p.r===reg);
 const thumb=p=>{const g=p.id==='tender'?'tender-c':p.id==='loin'?'lower-c':p.id==='chuckroll'?'upper-c':G[p.id]?.at(-1)[0];return g?`<img src="img/g-${g}.jpg" alt="" loading="lazy">`:`<span class="th">${KK.cut(D[p.g][0][2],{})}</span>`};
 const SRC='사진: 국립축산과학원, 한우고기 수출규격 안내서 (2022), 필요한 부분만 잘라 씀.';
-const poly=(p,a)=>`<path d="M${p.join('L')}Z" ${a}/>`;
+const poly=(p,a='')=>`<path d="M${p.join('L')}Z" ${a}/>`;
 // 안심: 전체 모양에서 자리를 누르면 그 자리 단면이 이어진다
 let tz=0,tm=true;const tOrd=[2,0,1],tPos=[[630,215,'몸통'],[1010,200,'꼬리'],[240,215,'머리']],tV=[['best','가장 좋은 자리'],['good','작지만 부드러움'],['lean','담백함']];
-const tender=()=>{const d=D.tender,[n,,,tx,bn]=d[tz];return`<h3 class="sub">마트 팩에서 고르기</h3><p class="lead">100g당 가격이 같은 안심 팩 두 개입니다. 샤토브리앙(몸통)이 많은 쪽을 고르세요.</p>${shots2(H.tender)}<h3 class="sub">안심 한 덩어리에서 어디가 좋을까요?</h3><p class="lead">자리를 누르면 그곳을 자른 단면이 나옵니다.</p>
+const tender=()=>{const d=D.tender,[n,,,tx,bn]=d[tz];return`<p class="lead">안심은 머리, 몸통, 꼬리로 나뉩니다. 자리를 누르면 그곳을 자른 단면이 나옵니다.</p>
  <div class="tmap"><svg viewBox="0 0 1200 420" role="group" aria-label="안심 전체 모양"><image href="img/g-tender-w.jpg" width="1200" height="420"/>${tOrd.map(i=>`<g class="tz v-${tV[i][0]}${i===tz?' on':''}" data-z="${i}">${poly(TZ[i])}<text x="${tPos[i][0]}" y="${tPos[i][1]}">${tPos[i][2]}</text></g>`).join('')}</svg>
  <div class="ends"><span>← 엉덩이 쪽</span><span>갈비 쪽 →</span></div>
  <div class="tsec">${tOrd.map(i=>`<button data-z="${i}" class="v-${tV[i][0]}" aria-pressed="${i===tz}">${KK.cut(d[i][2],{name:d[i][0]+' 단면 그림'})}<b>${tPos[i][2]}</b><span class="tag ${tV[i][0]}">${tV[i][1]}</span></button>`).join('')}</div></div>
  <div class="info" aria-live="polite"><h3>${n}</h3><p class="en">${bn}</p><p>${tx}</p>${tz===1?KK.cut(d[tz][2],{label:true,name:n+' 단면 그림'}):''}</div>
- <h3 class="sub">${tPos[tz][2]} 실제 사진</h3>${shots2(TP[tz])}${tz===1?'<p class="note">꼬리를 자른 면의 사진은 자유롭게 쓸 수 있는 것을 찾지 못했습니다. 자른 면은 위 그림을 보세요.</p>':''}
- <h3 class="sub">실제 사진에서 안심살과 추리</h3><div class="photo tphoto"><img src="img/g-tender-c.jpg" width="1000" height="586" alt="도마 위에 놓인 안심 다섯 조각"><svg viewBox="0 0 1000 586" aria-hidden="true"${tm?'':' hidden'}>${TS.ps.map(p=>poly(p,'fill="#ff5c93" fill-opacity=".16" stroke="#ff5c93"')).join('')}${TS.chu.map(p=>poly(p,'fill="#19c79b" fill-opacity=".38" stroke="#19c79b"')).join('')}${[[145,235],[360,255],[540,270],[690,250],[865,235]].map(([x,y])=>`<text x="${x}" y="${y}">안심살</text>`).join('')}${[[155,440],[350,435],[525,430],[675,430],[845,425]].map(([x,y])=>`<text x="${x}" y="${y}">추리</text>`).join('')}</svg></div>
- <div class="row"><button class="chip" data-m="1" aria-pressed="${tm}">표시 보기</button></div><p class="lead">아래에 붙은 작은 덩어리가 추리입니다. <b>추리가 작고 안심살이 넓을수록 몸통 쪽</b>이고, 추리가 안심살만큼 커지면 꼬리 쪽입니다.</p><p class="note">${SRC} 전체 사진은 수평으로 돌렸고, 구역과 안심살·추리 표시는 직접 그린 어림 표시입니다.</p>`};
-const guide=id=>id==='tender'?tender():(id==='loin'?loinMap()+`<div class="row"><a class="btn main" href="#loin">뼈 번호별로 단면 보기</a></div>`:'')+(H[id]?`<h3 class="sub">실제 사진으로 보기</h3>${id==='chuckroll'?'<p class="lead">척아이롤은 이 자리가 이어진 덩어리입니다. 같은 자리의 한우 팩으로 무늬 차이를 보세요.</p>':''}${shots2(H[id])}`:'')+(G[id]?`<div class="gp n${G[id].length}">${G[id].map(([f,n])=>`<figure><img src="img/g-${f}.jpg" alt="${cutOf(id).n} ${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div><p class="note">${SRC}</p>`:'');
+ <h4>${tPos[tz][2]} 실제 사진</h4>${shots2(TP[tz])}${tz===1?'<p class="note">꼬리를 자른 면의 사진은 자유롭게 쓸 수 있는 것을 찾지 못했습니다. 자른 면은 위 그림을 보세요.</p>':''}`},tLook=()=>`<p class="lead">썰어 놓은 조각에서 안심살과 추리를 구분해 보세요.</p><div class="photo tphoto"><img src="img/g-tender-c.jpg" width="1000" height="586" alt="도마 위에 놓인 안심 다섯 조각"><svg viewBox="0 0 1000 586" aria-hidden="true"${tm?'':' hidden'}>${TS.ps.map(p=>poly(p,'fill="#ff5c93" fill-opacity=".16" stroke="#ff5c93"')).join('')}${TS.chu.map(p=>poly(p,'fill="#19c79b" fill-opacity=".38" stroke="#19c79b"')).join('')}${[[145,235],[360,255],[540,270],[690,250],[865,235]].map(([x,y])=>`<text x="${x}" y="${y}">안심살</text>`).join('')}${[[155,440],[350,435],[525,430],[675,430],[845,425]].map(([x,y])=>`<text x="${x}" y="${y}">추리</text>`).join('')}</svg></div>
+ <div class="row"><button class="chip" data-m="1" aria-pressed="${tm}">표시 보기</button></div><p class="lead">아래에 붙은 작은 덩어리가 추리입니다. <b>추리가 작고 안심살이 넓을수록 몸통 쪽</b>이고, 추리가 안심살만큼 커지면 꼬리 쪽입니다.</p><p class="note">${SRC} 전체 사진은 수평으로 돌렸고, 구역과 안심살·추리 표시는 직접 그린 어림 표시입니다.</p>`;
+
+/* ---------- 맛 점수: 측정값을 39개 부위의 양 끝 사이에서 1~10점으로 바꾼다 ---------- */
+const score=(id,i)=>{const[,,,,lo,hi]=NT[i];return Math.round(1+9*(N[id][i]-lo)/(hi-lo))},ZN=[['lu','윗등심 (1~5번)'],['lm','꽃등심 (6~9번)'],['ll','아래등심 (10~13번)']];
+let vs='',sortBy=0,open=false;
+const bar=(id,i,c,nm)=>`<div class="bar ${c}">${nm?`<span class="bn">${nm}</span>`:''}<span class="tr"><i style="width:${score(id,i)*10}%"></i></span><b>${score(id,i)}<small>점</small></b></div>`;
+const taste=p=>{const q=vs&&vs!==p.id?cutOf(vs):null;return`<p class="lead">10점이 가장 높습니다.${NA[p.id]?' '+NA[p.id][1]:''}</p>
+ <div class="score">${NT.map(([n,t,m,u],i)=>`<div class="sc" title="${m} ${N[p.id][i].toFixed(1)}${u}"><div class="sn"><b>${n}</b><span>${t}</span></div><div>${bar(p.id,i,'me',q?p.n:'')}${q?bar(q.id,i,'vs',q.n):''}</div></div>`).join('')}</div>
+ <label class="vsl">다른 부위와 비교 <select id="vs"><option value="">부위 고르기</option>${R.map(([r])=>`<optgroup label="${r}">${P.filter(x=>x.r===r&&x.id!==p.id).map(x=>`<option value="${x.id}"${q===x?' selected':''}>${x.n}</option>`).join('')}</optgroup>`).join('')}</select></label>
+ <details id="rank"${open?' open':''}><summary>전체 부위 점수표</summary><p class="lead">항목을 누르면 점수가 높은 순서로, 부위를 누르면 그 부위로 갑니다.</p><table><thead><tr><th scope="col">부위</th>${NT.map(([n],i)=>`<th scope="col"${i===sortBy?' aria-sort="descending"':''}><button data-s="${i}">${n}</button></th>`).join('')}</tr></thead><tbody>${[...P].sort((x,y)=>score(y.id,sortBy)-score(x.id,sortBy)).map(x=>`<tr${x===p?' class="on"':''}><th scope="row"><button data-cut="${x.id}">${x.n}${NA[x.id]?'*':''}</button></th>${NT.map((_,i)=>`<td${i===sortBy?' class="by"':''}>${score(x.id,i)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">* 여러 부위의 평균</p></details>
+ <details><summary>점수는 어떻게 매겼나요?</summary><p class="lead">한우 25마리(등급마다 5마리)를 39개 부위로 나눠 잰 평균값을 1~10점으로 바꿨습니다. 가장 낮은 부위가 1점, 가장 높은 부위가 10점입니다.</p><dl>${NT.map(([n,,m,u],i)=>`<dt>${n}</dt><dd>${m} ${N[p.id][i].toFixed(1)}${u}</dd>`).join('')}</dl><p class="lead">육향은 직접 잰 값이 없어, 붉은 고기 맛과 관련 있는 철분으로 어림했습니다. 실제 맛은 등급, 숙성, 굽는 정도에 따라 달라집니다. 수입육은 다를 수 있습니다.</p><p class="note">자료: 한우자조금관리위원회, 「한우의 육질등급별 39개 소분할육의 영양성분 및 품질 조사」 (2015)</p></details>`};
+const cook=p=>`<ol class="cook">${E[p.id].map(([n,t],i)=>`<li><b>${n}</b>${i?'':' <span class="tag mid">추천</span>'}<br>${t}</li>`).join('')}</ol>`;
+const pick=p=>{const d=D[p.g],t=p.id==='tender';return`<dl><dt class="g">고를 것</dt><dd>${p.p}</dd><dt class="b">피할 것</dt><dd>${p.x}</dd></dl>`
+ +(H[p.id]?`<h4>실제 사진으로 비교</h4>${t?'<p class="lead">100g당 가격이 같은 안심 팩 두 개입니다. 샤토브리앙(몸통)이 많은 쪽을 고르세요.</p>':p.id==='chuckroll'?'<p class="lead">척아이롤은 이 자리가 이어진 덩어리입니다. 같은 자리의 한우 팩으로 무늬 차이를 보세요.</p>':p.id==='loin'?'<p class="lead">구역마다 잘 고른 단면입니다.</p>':''}${shots2(H[p.id])}`:'')
+ +(d&&!t?`<h4>그림으로 비교</h4><div class="cmp">${d.map(([n,k,s,t,w])=>`<figure>${KK.cut(s,{label:p.g!=='la'&&p.g!=='brisk',name:n+' 단면 그림'})}<figcaption><span class="tag ${k}">${k==='good'?'고르세요':k==='bad'?'피하세요':'용도에 맞게'}</span> <b>${n}</b>${w?`<br><span class="where">${w}</span>`:''}<br>${t}</figcaption></figure>`).join('')}</div>`:'')};
+const spot=p=>`<p class="lead"><b>${W[p.id]}</b></p>`+(p.id==='tender'?tender():p.id==='loin'?`<p class="lead">목 쪽부터 윗등심, 꽃등심, 아래등심입니다. 사진에서 번호 자리를 누르면 등심 Master에서 그 단면을 보여 줍니다.</p>${loinMap()}<div class="row"><a class="btn main" href="#loin">등심 Master에서 번호별 단면 보기</a></div><h4>구역별 맛 점수</h4><table><thead><tr><th scope="col">구역</th>${NT.map(([n])=>`<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${ZN.map(([k,n])=>`<tr><th scope="row">${n}</th>${NT.map((_,i)=>`<td>${score(k,i)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'');
+const look=p=>p.id==='tender'?tLook():G[p.id]?`<div class="gp n${G[p.id].length}">${G[p.id].map(([f,n])=>`<figure><img src="img/g-${f}.jpg" alt="${p.n} ${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div><p class="note">${SRC}</p>`:'';
+// 모든 부위가 같은 순서와 같은 소제목을 쓴다. 내용이 없는 칸만 빠진다
+const parts=p=>[['taste','맛 점수',taste(p)],['cook','어울리는 요리',cook(p)],['pick','고르는 법',pick(p)],['spot',p.id==='loin'?'등심 뼈 번호별 구분':p.id==='tender'?'안심 위치별 구분':'소에서 붙어 있는 자리',spot(p)],['look','덩어리와 썬 모습',look(p)]].filter(x=>x[2]);
 // 등심 한 덩어리에서 번호 자리. n이 없으면 구역만 보인다
 const cutLine=n=>{let i=LZ.findIndex(z=>z[0]>=n);if(!i)return LZ[0][1];const[a,p]=LZ[i-1],[b,q]=LZ[i],t=(n-a)/(b-a);return p.map((v,j)=>[v[0]+(q[j][0]-v[0])*t,v[1]+(q[j][1]-v[1])*t])},band=(a,b)=>[...cutLine(a),...cutLine(b).slice().reverse()];
 const loinMap=n=>`<div class="lmap"><svg viewBox="0 0 1100 542" role="img" aria-label="등심 한 덩어리 사진. 왼쪽부터 윗등심 1~5번, 꽃등심 6~9번, 아래등심 10~13번${n?`, 지금 ${n}번 자리`:''}"><image href="img/g-loin-w.jpg" width="1100" height="542"/>${B.slice(1).map((b,i)=>poly(band(i,i+1),`class="sl v-${b.k}${n===i+1?' on':''}" data-n="${i+1}"`)).join('')}${[5,9].map(x=>`<path d="M${cutLine(x).join('L')}" class="cutl"/>`).join('')}${n?poly(band(n-1,n),'class="cur"'):''}${[['윗등심','1~5번',225],['꽃등심','6~9번',555],['아래등심','10~13번',890]].map(([a,b,x])=>`<text x="${x}" y="270">${a}</text><text x="${x}" y="312" class="s">${b}</text>`).join('')}</svg><div class="ends"><span>← 목심 (목뼈 1~7번)</span><span>채끝 (허리뼈) →</span></div></div>`;
@@ -57,19 +73,25 @@ const drawCow=()=>{const lit=use?new Set(P.filter(p=>p.u.includes(use)).map(p=>p
  const r=R.find(x=>x[0]===reg);$('lname').textContent=(reg?`${reg} (${r[1]})`:'')+(use?`${reg?', ':''}${use}용`:'');
  $('list').innerHTML=l.map(p=>`<button class="item" data-c="${p.id}" aria-pressed="${p.id===cid}">${thumb(p)}<b>${p.n}</b></button>`).join('')||`<p>${reg}에는 ${use}용으로 권할 부위가 없습니다.</p>`};
 const cutMine=()=>{$('cutmine').innerHTML=shots(r=>r.cut===cid,cid)};
-const drawCut=same=>{const p=cutOf(cid),d=D[p.g];
- $('cut').innerHTML=`<h2>${p.n}</h2><p class="en">${p.en}</p><p class="lead">${p.d}</p><div class="row">${p.u.map(u=>`<span class="tag mid">${u}</span>`).join('')}</div><dl>${W[p.id]?`<dt>뼈 위치</dt><dd>${W[p.id]}</dd>`:''}<dt class="g">고를 것</dt><dd>${p.p}</dd><dt class="b">피할 것</dt><dd>${p.x}</dd></dl>`+guide(cid)
- +(d&&cid!=='tender'?`<div class="cmp">${d.map(([n,k,s,t,w])=>`<figure>${KK.cut(s,{label:p.g!=='la'&&p.g!=='brisk',name:n+' 단면 그림'})}<figcaption><span class="tag ${k}">${k==='good'?'고르세요':k==='bad'?'피하세요':'용도에 맞게'}</span> <b>${n}</b>${w?`<br><span class="where">${w}</span>`:''}<br>${t}</figcaption></figure>`).join('')}</div>`:'');
+const drawCut=same=>{const p=cutOf(cid);
+ const l=parts(p);$('cut').innerHTML=`<h2>${p.n}</h2><p class="en">${p.en}</p><p class="lead">${p.d}</p><div class="row toc" role="group" aria-label="이 부위 내용 바로 가기">${[...l,...(p.c.length?[['cutvid','영상']]:[]),['cutmine','내 기록']].map(([k,n])=>`<button class="chip" data-to="${k}">${k==='spot'?'위치':k==='look'?'생김새':n}</button>`).join('')}</div>`+l.map(([k,n,h])=>`<section class="part" id="p-${k}"><h3>${n}</h3>${h}</section>`).join('');$('cutvid').hidden=!p.c.length;
  if(same===true)return;cutMine();if(view==='cuts')cutScene.set(p.c)};
-$('cut').addEventListener('click',e=>{const z=e.target.closest('[data-z]'),m=e.target.closest('[data-m]'),n=e.target.closest('.sl');if(n){setBone(+n.dataset.n);location.hash='loin';return}if(!z&&!m)return;if(z)tz=+z.dataset.z;else tm=!tm;drawCut(true);$('cut').querySelector(z?`button[data-z="${tz}"]`:'[data-m]').focus({preventScroll:true})});
+$('cut').addEventListener('change',e=>{if(e.target.id==='vs'){vs=e.target.value;drawCut(true);$('vs').focus({preventScroll:true})}});
+$('cut').addEventListener('toggle',e=>{if(e.target.id==='rank')open=e.target.open},true);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+$('cut').addEventListener('click',e=>{const to=e.target.closest('[data-to]'),so=e.target.closest('[data-s]'),go=e.target.closest('[data-cut]');
+ if(to){($('p-'+to.dataset.to)||$(to.dataset.to)).scrollIntoView({behavior:calm(),block:'start'});return}
+ if(so){sortBy=+so.dataset.s;drawCut(true);$('cut').querySelector(`[data-s="${sortBy}"]`).focus({preventScroll:true});return}
+ if(go){use=null;cid=go.dataset.cut;reg=cutOf(cid).r;open=false;drawCow();drawCut();$('detail').scrollIntoView({block:'start'});return}
+ const z=e.target.closest('[data-z]'),m=e.target.closest('[data-m]'),n=e.target.closest('.sl');if(n){setBone(+n.dataset.n);location.hash='loin';return}if(!z&&!m)return;if(z)tz=+z.dataset.z;else tm=!tm;drawCut(true);$('cut').querySelector(z?`button[data-z="${tz}"]`:'[data-m]').focus({preventScroll:true})});
 const toCut=()=>{const l=cuts();if(l.length&&!l.some(p=>p.id===cid)){cid=l[0].id;drawCut()}drawCow()};
 pickOn($('uses'),'button',k=>{use=k||null;reg=use?null:reg||cutOf(cid).r;toCut()});
 const tapReg=e=>{const g=e.target.closest('.reg');if(!g)return;const r=g.dataset.r;reg=use&&reg===r?null:r;toCut()};
 $('cow').onclick=tapReg;$('cow').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapReg(e)}};
 const wide=matchMedia('(min-width:1080px)');
-pickOn($('list'),'.item',k=>{cid=k;drawCow();drawCut();if(wide.matches){scrollTo({top:0});return}$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+pickOn($('list'),'.item',k=>{cid=k;drawCow();drawCut();if(wide.matches){scrollTo({top:0});return}$('detail').scrollIntoView({behavior:calm(),block:'start'})});
 
-/* ---------- 등심 번호 ---------- */
+/* ---------- 등심 Master ---------- */
 let bone=Math.min(13,Math.max(1,+ls('bone')||8)),sel=B[bone].f,o={tint:false,flip:false,mir:false},mine=null,want={};
 const match=n=>Object.entries(want).every(([k,v])=>!v||B[n][k].includes(v)),any=()=>Object.values(want).some(Boolean);
 const drawBones=()=>{$('bones').innerHTML=B.slice(1).map((b,i)=>`<button data-n="${i+1}" class="${b.k}${match(i+1)?'':' out'}" aria-pressed="${i+1===bone}" aria-label="${i+1}번 뼈, ${b.q}">${i+1}${store.rows.some(r=>r.cut==='loin'&&+r.bone===i+1)?'<i></i>':''}</button>`).join('')};
@@ -147,8 +169,8 @@ $('new').onclick=()=>openForm({});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]'),b=e.target.closest('[data-add]');if(a){const r=store.rows.find(x=>x.id===a.dataset.rec);if(r)openForm(r)}else if(b){const[c,n]=b.dataset.add.split(':');openForm({cut:c,bone:n||''})}});
 
 /* ---------- 화면 전환 ---------- */
-let view;
-const route=first=>{const h=location.hash.slice(1),v=['cuts','loin','log'].includes(h)?h:'cuts';if(v===view)return;view=v;players.forEach(f=>f());for(const x of['cuts','loin','log'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='cuts')cutScene.set(cutOf(cid).c);if(v==='loin')loinScene.set(C[bone]);if(!first)scrollTo(0,0)};
+let view;const VS=['cuts','loin','log','set'];
+const route=first=>{const h=location.hash.slice(1),v=VS.includes(h)?h:'cuts';if(v===view)return;view=v;players.forEach(f=>f());for(const x of VS)$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='cuts')cutScene.set(cutOf(cid).c);if(v==='loin')loinScene.set(C[bone]);if(!first)scrollTo(0,0)};
 $('refs').innerHTML=Object.keys(V).map(k=>`<a href="${yt(k)}" target="_blank" rel="noopener"><b>${V[k][2]}</b><span>${V[k][1]}</span></a>`).join('');
 store.on(()=>{drawLog();drawBones();cutMine();boneMine()});
 $('cow').innerHTML=KK.cow();$('legend').innerHTML=K.map(([k,n])=>`<span><i class="${k}"></i>${n}</span>`).join('');drawCow();drawCut();drawLoin();drawFind();quiz();drawLog();route(true);addEventListener('hashchange',()=>route());store.start();

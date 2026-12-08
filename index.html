@@ -9,7 +9,7 @@
    PICTURE 누르면 켜지는 소, 번호에 따라 바뀌는 등심 단면
    COLOUR 정육점 빨강, 흰 지방색, 떡심 노랑
    TYPE Black Han Sans + Noto Sans KR
-   LAYOUT 세 화면: 부위 찾기, 등심 번호, 내 기록 */
+   LAYOUT 네 화면: 부위 찾기, 등심 Master, 내 기록, 설정 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c0d0e);--ink:light-dark(#2a0f10,#fbeeea);--sub:light-dark(#6d4a49,#d3b3ae);--red:light-dark(#b3141d,#ff8b8d);--tray:light-dark(#f7dfdb,#33181a);--line:light-dark(#dfb9b3,#5d3335);--good:light-dark(#0b6b4f,#5fd3a8);--bad:light-dark(#5b4a8a,#b9a6f2);--star:light-dark(#a86400,#f3c01c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -27,7 +27,15 @@ section{padding-block:clamp(22px,3.5vw,44px)}.tray{background:var(--tray)}
 .chip,.btn{min-height:44px;padding:6px 15px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn{border-radius:10px;font-weight:700}.btn.main{background:#b3141d;border-color:#b3141d;color:#fff}
-#upbar{background:#f3c01c;color:#2a0f10}#upbar .w{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:10px}#upbar b{margin-right:auto}#upbar p{flex-basis:100%}#upbar progress,#upd progress{width:100%;accent-color:#b3141d}#upbar .btn:not(.main){background:#fff;color:#2a0f10}#upd{display:grid;gap:8px;margin-bottom:32px}#upd ol{margin:4px 0;padding-left:22px}#upd .notes{white-space:pre-line}#upd form{align-items:end;padding:0;margin:0}#upd label{flex:1 1 220px}#upd input{display:block;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+#upbar{background:#f3c01c;color:#2a0f10}#upbar .w{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:10px}#upbar b{margin-right:auto}#upbar p{flex-basis:100%}#upbar progress,#upd progress{width:100%;accent-color:#b3141d}#upbar .btn:not(.main){background:#fff;color:#2a0f10}#upd .notes{white-space:pre-line}
+h1{display:flex;align-items:center;gap:9px}.logo{width:38px;height:38px;flex:none}
+h4{font-size:17px;margin:22px 0 0}.part{padding:0;margin-top:34px;scroll-margin-top:8px}.part>h3{border-left:6px solid #b3141d;padding-left:10px;margin-bottom:10px;font-size:24px}.set p{max-width:66ch}.set p+p{margin-top:10px}
+.score{display:grid;gap:14px;margin-top:12px;max-width:640px}.sc{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center}.sn b{display:block;line-height:1.3}.sn span{font-size:13px;color:var(--sub)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:2px 10px;align-items:center}.bar+.bar{margin-top:4px}.bn{grid-column:1/-1;font-size:13px;line-height:1.3}.tr{height:12px;background:var(--tray);border-radius:4px;overflow:hidden}.tr i{display:block;height:100%;border-radius:0 4px 4px 0;background:light-dark(#b3141d,#e5575c)}.vs .tr i{background:light-dark(#2f78b7,#4a93d0)}.bar small{font-size:13px;font-weight:400}
+.vsl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:16px;font-weight:700}.vsl select{min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400}
+details{margin-top:8px}summary{min-height:44px;display:list-item;padding-block:9px;cursor:pointer;font-weight:700;color:var(--red)}
+table{border-collapse:collapse;width:100%;max-width:640px;margin-top:10px;font-variant-numeric:tabular-nums}th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center}th:first-child{text-align:left}td{height:44px}thead th{font-size:15px}table button{border:0;background:none;padding:4px 0;min-height:44px;font-weight:700;text-align:inherit;text-decoration:underline;text-underline-offset:3px}th[aria-sort] button{color:var(--red)}th[aria-sort] button::after{content:" ↓"}td.by{font-weight:700}tr.on{background:var(--tray)}
+.cook{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px 22px;margin:0;padding:0;list-style:none}.cook li{border-top:1px solid var(--line);padding-top:8px}.cook b{font-size:18px}.cook .tag{font-size:13px;padding:1px 8px}
 .en,.note{color:var(--sub);font-size:14px}.note{margin-top:12px}
 .lead{margin-top:6px;max-width:66ch}
 a{color:var(--red)}
@@ -93,7 +101,7 @@ form input,form select,form textarea{display:block;width:100%;min-height:46px;ma
 </style>
 
 </head><body>
-<header><div class="w"><h1>꼬기꼬기</h1><nav aria-label="화면"><a href="#cuts">부위 찾기</a><a href="#loin">등심 번호</a><a href="#log">내 기록</a></nav></div></header>
+<header><div class="w"><h1><svg class="logo" viewBox="18 18 72 72" aria-hidden="true"><circle cx="54" cy="54" r="36" fill="#F3C01C"/><path fill="#A8121C" d="M53,32C67,28 83,36 84,50C85,61 78,67 72,73C66,80 60,87 50,85C40,83 38,75 32,69C25,62 23,51 29,43C35,35 44,34 53,32Z"/><path fill="#FFF4E8" d="M53,27C67,23 83,31 84,45C85,56 78,62 72,68C66,75 60,82 50,80C40,78 38,70 32,64C25,57 23,46 29,38C35,30 44,29 53,27Z"/><path fill="#D8323D" d="M50,32.5C45,33 38,35 34,40.5C29,47 30.5,55 36,60.5C41,65.5 43,73 49,75C51,75.6 52,74 52,72L50.5,45Z"/><path fill="#D8323D" d="M66,33C73,32.500 78.500,38 79,45.500C79.500,53 74,58.500 68.500,64C65,67.500 62,72 58.500,74C57,74.800 56.500,73 56.500,71.500L58.500,45Z"/><path fill="#F2DFC4" d="M43,30.500C49,33.500 61,33 67,29.500C69,32 68,36.500 65,37.500C61.500,38.600 59,40 58.600,44L57,70C56.800,73.500 52.200,73.500 52,70L50.400,44C50,40 47.500,38.800 44.500,38C41,37 41,32.500 43,30.500Z"/><path fill="none" stroke="#FFE3DA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M36,47L41,50L40,55M44,44L46,50M42,60L47,62L48,68M64,43L69,46L68,51M73,41L75,47M62,55L67,56M62,63L64,60"/><path fill="none" stroke="#D3B68F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M50,35.500L59,35.500M54.500,40L54.500,52"/></svg>꼬기꼬기</h1><nav aria-label="화면"><a href="#cuts">부위 찾기</a><a href="#loin">등심 Master</a><a href="#log">내 기록</a><a href="#set">설정</a></nav></div></header>
 <div id="upbar" role="status" hidden></div>
 
 <main id="v-cuts">
@@ -105,8 +113,8 @@ form input,form select,form textarea{display:block;width:100%;min-height:46px;ma
 </div></section>
 <section id="detail"><div class="w">
   <div id="cut"></div>
-  <div id="cutscene"></div>
-  <div id="cutmine"></div>
+  <section class="part" id="cutvid"><h3>영상으로 보기</h3><div id="cutscene"></div></section>
+  <section class="part" id="cutmine"></section>
 </div></section>
 </div>
 </main>
@@ -145,17 +153,20 @@ form input,form select,form textarea{display:block;width:100%;min-height:46px;ma
 <main id="v-log" hidden>
 <section><div class="w">
   <div class="row" style="margin:0;justify-content:space-between"><h2>내가 산 고기</h2><button class="btn main" id="new">고기 기록하기</button></div>
-  <p class="note" id="where"></p>
   <div class="row" id="lf"></div>
   <div id="logs"></div>
 </div></section>
 </main>
 
-<footer class="tray"><section class="w">
-  <div id="upd" hidden></div>
-  <h3>참고한 영상 전체 보기</h3><div class="vids" id="refs"></div>
-  <p class="note">단면 그림은 영상과 자료를 보고 새로 그린 모식도입니다. 근육의 크기와 경계는 소마다, 손질 방법마다 다릅니다. 등심 번호 구분은 국립축산과학원 <a href="https://k-beef.kr/upload/%ED%95%9C%EC%9A%B0%EA%B3%A0%EA%B8%B0%EC%88%98%EC%B6%9C%EA%B7%9C%EA%B2%A9%EC%95%88%EB%82%B4%EC%84%9C_%ED%95%9C%EA%B5%AD%EC%96%B4.pdf">한우고기 수출규격 안내서</a>를 따랐고, 부위 사진도 이 안내서에서 필요한 부분만 잘라 출처를 적고 인용했습니다. 번호별 맛 평가는 영상 속 전문가들의 의견입니다.</p>
-</section></footer>
+<main id="v-set" hidden>
+<section><div class="w set">
+  <h2>설정</h2>
+  <section class="part" id="upd" hidden></section>
+  <section class="part"><h3>내 기록이 저장되는 곳</h3><p id="where"></p></section>
+  <section class="part"><h3>참고한 영상</h3><div class="vids" id="refs"></div></section>
+  <section class="part"><h3>자료와 출처</h3><p>단면 그림은 영상과 자료를 보고 새로 그린 모식도입니다. 근육의 크기와 경계는 소마다, 손질 방법마다 다릅니다. 등심 번호 구분은 국립축산과학원 <a href="https://k-beef.kr/upload/%ED%95%9C%EC%9A%B0%EA%B3%A0%EA%B8%B0%EC%88%98%EC%B6%9C%EA%B7%9C%EA%B2%A9%EC%95%88%EB%82%B4%EC%84%9C_%ED%95%9C%EA%B5%AD%EC%96%B4.pdf">한우고기 수출규격 안내서</a>를 따랐고, 부위 사진도 이 안내서에서 필요한 부분만 잘라 출처를 적고 인용했습니다. 번호별 맛 평가는 영상 속 전문가들의 의견입니다.</p><p>맛 점수는 한우자조금관리위원회의 「한우의 육질등급별 39개 소분할육의 영양성분 및 품질 조사」(2015) 측정값으로 매겼습니다. 어울리는 요리도 이 보고서를 참고했습니다.</p></section>
+</div></section>
+</main>
 
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
   <h2 id="dt"></h2>
@@ -176,5 +187,5 @@ form input,form select,form textarea{display:block;width:100%;min-height:46px;ma
   <p class="err" id="err" role="alert" hidden></p>
   <div class="foot"><button type="button" class="btn l" id="del">삭제</button><button type="button" class="btn" id="cancel">닫기</button><button class="btn main" id="save">저장</button></div>
 </form></dialog>
-<script src="data.js?v=19"></script><script src="draw.js?v=19"></script><script src="store.js?v=19"></script><script src="app.js?v=19"></script><script src="update.js?v=19"></script>
+<script src="data.js?v=22"></script><script src="draw.js?v=22"></script><script src="store.js?v=22"></script><script src="app.js?v=22"></script><script src="update.js?v=22"></script>
 </body></html>
