@@ -21,7 +21,7 @@ import java.util.List;
 public class ReleasesTest {
     private final MockWebServer api = new MockWebServer(), cdn = new MockWebServer();
     private final byte[] apk = new byte[300000];
-    private String cdnAuth = "unset", sha;
+    private final List<String> auth = new ArrayList<>();
     private int status = 200;
     private Releases rel;
 
@@ -30,11 +30,10 @@ public class ReleasesTest {
         for (int i = 0; i < apk.length; i++) apk[i] = (byte) (i * 31);
         StringBuilder h = new StringBuilder();
         for (byte b : MessageDigest.getInstance("SHA-256").digest(apk)) h.append(String.format("%02x", b));
-        sha = h.toString();
         cdn.setDispatcher(new Dispatcher() {
             @Override
             public MockResponse dispatch(RecordedRequest q) {
-                cdnAuth = q.getHeader("Authorization");
+                auth.add(q.getHeader("Authorization"));
                 return new MockResponse().setBody(new Buffer().write(apk));
             }
         });
@@ -42,14 +41,14 @@ public class ReleasesTest {
         api.start();
         String base = "http://127.0.0.1:" + api.getPort();
         String json = "{\"tag_name\":\"v1.10.0\",\"body\":\"새 기능\",\"assets\":[{\"name\":\"a.txt\"},{\"name\":\"kkogi.apk\",\"url\":\""
-                + base + "/asset\",\"size\":" + apk.length + ",\"digest\":\"sha256:" + sha + "\"}]}";
+                + base + "/asset\",\"size\":" + apk.length + ",\"digest\":\"sha256:" + h + "\"}]}";
         api.setDispatcher(new Dispatcher() {
             @Override
             public MockResponse dispatch(RecordedRequest q) {
-                boolean ok = "Bearer good".equals(q.getHeader("Authorization"));
-                if (q.getPath().equals("/asset")) return new MockResponse().setResponseCode(ok ? 302 : 404)
+                auth.add(q.getHeader("Authorization"));
+                if (q.getPath().equals("/asset")) return new MockResponse().setResponseCode(302)
                         .setHeader("Location", "http://127.0.0.1:" + cdn.getPort() + "/f");
-                return new MockResponse().setResponseCode(ok ? status : 401).setBody(json);
+                return new MockResponse().setResponseCode(status).setBody(json);
             }
         });
         rel = new Releases(base);
@@ -72,34 +71,33 @@ public class ReleasesTest {
     }
 
     @Test
-    public void downloadsAndKeepsKeyAwayFromFileServer() throws Exception {
-        Releases.Release r = rel.latest("good");
+    public void downloadsFollowingRedirectWithoutAnyKey() throws Exception {
+        Releases.Release r = rel.latest();
         assertEquals("1.10.0", r.version);
         assertEquals("새 기능", r.notes);
         File f = File.createTempFile("kkogi", ".apk");
         List<Integer> p = new ArrayList<>();
-        rel.download(r, "good", f, p::add);
+        rel.download(r, f, p::add);
         assertArrayEquals(apk, Files.readAllBytes(f.toPath()));
-        assertNull(cdnAuth);
         assertEquals(100, (int) p.get(p.size() - 1));
+        for (String a : auth) assertNull(a);
         f.delete();
     }
 
     @Test
     public void refusesDamagedFile() throws Exception {
-        Releases.Release r = rel.latest("good");
+        Releases.Release r = rel.latest();
         apk[5]++;
         File f = File.createTempFile("kkogi", ".apk");
-        assertThrows(Releases.Problem.class, () -> rel.download(r, "good", f, null));
+        assertThrows(Releases.Problem.class, () -> rel.download(r, f, null));
         assertFalse(f.exists());
     }
 
     @Test
-    public void saysWhenKeyIsBad() {
-        assertTrue(assertThrows(Releases.Problem.class, () -> rel.latest("bad")).badKey);
+    public void reportsServerErrors() {
         status = 404;
-        assertTrue(assertThrows(Releases.Problem.class, () -> rel.latest("good")).badKey);
+        assertThrows(Releases.Problem.class, () -> rel.latest());
         status = 500;
-        assertFalse(assertThrows(Releases.Problem.class, () -> rel.latest("good")).badKey);
+        assertThrows(Releases.Problem.class, () -> rel.latest());
     }
 }

@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 업데이트 열쇠는 백업하지 않는다 -->
-<full-backup-content><exclude domain="sharedpref" path="secret.xml" /></full-backup-content>

@@ -50,8 +50,8 @@ android {
         applicationId = "com.jong0227.kkogi"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     signingConfigs {

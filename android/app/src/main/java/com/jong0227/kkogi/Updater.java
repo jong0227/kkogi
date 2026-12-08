@@ -6,7 +6,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -41,7 +40,6 @@ final class Updater {
     private static final String DONE = "com.jong0227.kkogi.INSTALL";
 
     private final ComponentActivity act;
-    private final SharedPreferences secret;
     private final Releases releases = new Releases(API);
     private final ExecutorService work = Executors.newSingleThreadExecutor();
     private final ActivityResultLauncher<Intent> allow;
@@ -57,11 +55,11 @@ final class Updater {
 
     Updater(ComponentActivity act, String origin, WebView web) {
         this.act = act;
-        // 열쇠가 든 이 파일은 백업에서 뺀다 (res/xml/backup*.xml)
-        secret = act.getSharedPreferences("secret", Context.MODE_PRIVATE);
+        // 1.1.0에서 저장했던 업데이트 열쇠는 이제 쓰지 않으니 지운다
+        act.deleteSharedPreferences("secret");
         allow = act.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
             if (act.getPackageManager().canRequestPackageInstalls()) install();
-            else error("설치를 허용해야 업데이트할 수 있습니다.", false);
+            else error("설치를 허용해야 업데이트할 수 있습니다.");
         });
         ContextCompat.registerReceiver(act, result, new IntentFilter(DONE), ContextCompat.RECEIVER_NOT_EXPORTED);
         // 앱 안의 화면만 말을 걸 수 있다. 유튜브 같은 바깥 화면에는 보이지 않는다
@@ -89,14 +87,6 @@ final class Updater {
             case "hello":
                 state();
                 break;
-            case "key":
-                // 붙여 넣을 때 섞인 빈칸과 줄바꿈을 없앤다
-                String k = m.getString("v").replaceAll("[^A-Za-z0-9_]", "");
-                if (k.isEmpty()) secret.edit().remove("key").apply();
-                else secret.edit().putString("key", k).apply();
-                found = null;
-                state();
-                break;
             case "check":
                 check();
                 break;
@@ -107,7 +97,7 @@ final class Updater {
     }
 
     private void state() {
-        say("state", "version", version(), "key", secret.contains("key"));
+        say("state", "version", version());
     }
 
     private String version() {
@@ -119,12 +109,11 @@ final class Updater {
     }
 
     private void check() {
-        String key = secret.getString("key", null);
-        if (key == null || busy) return;
+        if (busy) return;
         busy = true;
         work.execute(() -> {
             try {
-                Releases.Release r = releases.latest(key);
+                Releases.Release r = releases.latest();
                 boolean yes = Releases.newer(r.version, version());
                 ui(() -> {
                     found = yes ? r : null;
@@ -140,16 +129,15 @@ final class Updater {
     }
 
     private void install() {
-        String key = secret.getString("key", null);
         Releases.Release r = found;
-        if (key == null || r == null || busy) return;
+        if (r == null || busy) return;
         if (!act.getPackageManager().canRequestPackageInstalls()) {
             say("allow");
             try {
                 allow.launch(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + act.getPackageName())));
             } catch (ActivityNotFoundException e) {
-                error("폰 설정에서 꼬기꼬기의 '출처를 알 수 없는 앱 설치'를 허용해 주세요.", false);
+                error("폰 설정에서 꼬기꼬기의 '출처를 알 수 없는 앱 설치'를 허용해 주세요.");
             }
             return;
         }
@@ -158,7 +146,7 @@ final class Updater {
         work.execute(() -> {
             File apk = new File(act.getCacheDir(), "update.apk");
             try {
-                releases.download(r, key, apk, p -> ui(() -> say("progress", "p", p)));
+                releases.download(r, apk, p -> ui(() -> say("progress", "p", p)));
                 ui(() -> say("installing"));
                 hand(apk);
             } catch (IOException | RuntimeException e) {
@@ -207,11 +195,11 @@ final class Updater {
             Intent ask = IntentCompat.getParcelableExtra(i, Intent.EXTRA_INTENT, Intent.class);
             if (ask != null) act.startActivity(ask);
         } else if (st == PackageInstaller.STATUS_FAILURE_ABORTED) {
-            error("설치를 취소했습니다.", false);
+            error("설치를 취소했습니다.");
         } else if (st == PackageInstaller.STATUS_FAILURE_STORAGE) {
-            error("폰 저장 공간이 부족합니다.", false);
+            error("폰 저장 공간이 부족합니다.");
         } else if (st != PackageInstaller.STATUS_SUCCESS) {
-            error("설치하지 못했습니다 (" + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) + ").", false);
+            error("설치하지 못했습니다 (" + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) + ").");
         }
     }
 
@@ -219,11 +207,11 @@ final class Updater {
         boolean known = e instanceof Releases.Problem;
         String m = known ? e.getMessage() : e instanceof IOException
                 ? "인터넷에 연결하지 못했습니다. 연결을 확인하고 다시 눌러 주세요." : "설치를 시작하지 못했습니다.";
-        ui(() -> error(m, known && ((Releases.Problem) e).badKey));
+        ui(() -> error(m));
     }
 
-    private void error(String m, boolean badKey) {
-        say("error", "m", m, "badKey", badKey);
+    private void error(String m) {
+        say("error", "m", m);
     }
 
     private void ui(Runnable r) {

@@ -11,7 +11,7 @@
 2. `android` 폴더에서 `./gradlew assembleRelease`
 3. `android/app/build/outputs/apk/release/app-release.apk`를 새 릴리즈에 올린다. 태그는 `v` + `versionName`으로 하고(예: `v1.1.0`) APK는 하나만 붙인다.
 
-설치된 앱이 최신 릴리즈를 확인해 다운로드 버튼을 보여 준다. 비공개 저장소라서 앱에 이 저장소만 읽는 열쇠(fine-grained token, Contents: Read-only)를 한 번 넣어야 한다. 열쇠는 코드나 APK에 넣지 않는다.
+설치된 앱이 공개 저장소의 최신 릴리즈를 열쇠 없이 확인해 다운로드 버튼을 보여 준다. 저장소를 비공개로 바꾸면 업데이트 확인이 안 된다.
 
 서명에는 `android/key.properties`와 그 안에 적힌 키 파일이 필요하다. 둘 다 저장소에 올리지 않는다. 잃어버리면 기존 앱 위에 업데이트할 수 없다.
 
