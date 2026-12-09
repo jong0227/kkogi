@@ -43,6 +43,7 @@ KK.cow=()=>`<svg class="cow" viewBox="30 40 830 450" role="group" aria-label="�
 ${KK.R.map(([n,,,x,y])=>`<text data-t="${n}" x="${x}" y="${y}">${n}</text>`).join('')}</svg>`;
 // lit: 켤 구역 이름, sel: 띄울 구역, on: 눌린 구역. 다시 그리지 않고 바뀐 것만 고쳐서 움직임이 이어진다
 KK.cowSet=(el,lit,sel,on)=>{el.querySelectorAll('.reg').forEach(g=>{const n=g.dataset.r;g.classList.toggle('off',!!lit&&!lit.has(n));g.setAttribute('aria-pressed',n===on)});el.querySelectorAll('[data-t]').forEach(x=>{x.classList.toggle('off',!!lit&&!lit.has(x.dataset.t));x.classList.toggle('on',x.dataset.t===sel)});
- const l=el.querySelector('.lift');if(l.dataset.s===sel)return;l.dataset.s=sel;const r=KK.R.find(x=>x[0]===sel);l.innerHTML=r?`<g class="pop" style="transform-origin:${r[3]}px ${r[4]}px"><g clip-path="url(#cowb)">${shape(r)}</g></g>`:''};}
+ const l=el.querySelector('.lift');if(l.dataset.s===sel)return;l.dataset.s=sel;const r=KK.R.find(x=>x[0]===sel);// 떨어진 조각(양지, 사태)이 제자리에서 커지도록 조각마다 자기 가운데를 기준으로 키운다
+ l.innerHTML=r?r[2].map(p=>{const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);return`<g class="pop" style="transform-origin:${(Math.min(...xs)+Math.max(...xs))/2}px ${(Math.min(...ys)+Math.max(...ys))/2}px"><g clip-path="url(#cowb)"><path d="${bent(p)}"/></g></g>`}).join(''):''};}
 // 글꼴은 화면을 먼저 그린 뒤 받는다. 인터넷이 느리거나 없어도 화면이 바로 뜬다
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap';document.head.append(l)}
