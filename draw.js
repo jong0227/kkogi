@@ -15,15 +15,15 @@ const fat=(p,kind,seed)=>{if(kind==='plain')return'';let s=seed*7919+17;const R=
 // o: sel 강조할 근육, tint 색칠, label 이름표, flip 위아래, mir 좌우, tap 누르기, name 설명
 KK.cut=(st,o={})=>{const id='c'+(uid++),[a,b,c,d]=box(st.o),k=Math.min(570/(c-a),345/(d-b))*(st.z||1),ox=300-(a+c)/2*k,oy=235-(b+d)/2*k;
  const P=p=>p.map(([x,y])=>{x=x*k+ox;y=y*k+oy;return[o.mir?600-x:x,o.flip?470-y:y]});let defs='',g='',tx='',done={};
- st.m.forEach(([key,p0,kind,ex],i)=>{const p=P(p0),pd=path(p),m={...KK.M[key],...ex},on=!o.sel||o.sel===key;
+ const hit=k=>o.sel===k||(KK.SAME[o.sel]||[]).includes(k);st.m.forEach(([key,p0,kind,ex],i)=>{const p=P(p0),pd=path(p),m={...KK.M[key],...ex},on=!o.sel||hit(key);
   defs+=`<clipPath id="${id}-${i}"><path d="${pd}"/></clipPath>`;
   const fill=key==='lig'?'#ecc443':key==='sin'?'#f1dfb4':key==='bo'?'#e9dcc6':kind==='tough'?'#8f1a22':kind==='fine'?'#bf3a42':'#ae252e';
   g+=`<g class="m${on?'':' dim'}" data-k="${key}"${o.tap&&!done[key]?` tabindex="0" role="button" aria-label="${m.n}"`:''}><path d="${pd}" fill="${fill}"/>`
    +(kind&&kind!=='plain'?`<g clip-path="url(#${id}-${i})" fill="none" stroke="${kind==='tough'?'#c9777a':'#fbe3da'}" stroke-linecap="round" stroke-linejoin="round">${fat(p,kind,i+3)}</g>`:'')
    +`<path d="${pd}" fill="none" stroke="${key==='lig'||key==='sin'||key==='bo'?'#b3914a':'#7a1219'}" stroke-opacity=".6" stroke-width="2"/>`
-   +(o.tint?`<path d="${pd}" fill="${m.c}" fill-opacity=".72"/>`:'')+(o.sel===key?`<path d="${pd}" fill="none" stroke="${m.c}" stroke-width="7"/>`:'')+'</g>';
+   +(o.tint?`<path d="${pd}" fill="${m.c}" fill-opacity=".72"/>`:'')+(hit(key)?`<path d="${pd}" fill="none" stroke="${m.c}" stroke-width="7"/>`:'')+'</g>';
   if(o.label&&!done[key]){if(key==='lig'){const q=spot(p),lx=o.mir?548:52,ly=o.flip?428:32;tx+=`<path d="M${lx},${ly+(o.flip?-22:10)}L${q[0]},${q[1]}" stroke="var(--ink)" stroke-width="2.5"/><text x="${lx}" y="${ly}">떡심</text>`}
-   else{const same=st.m.filter(q=>q[0]===key).map(q=>spot(P(q[1]))).sort((x,y)=>y[2]-x[2])[0];if(same[2]>14||o.sel===key)tx+=`<text x="${same[0].toFixed(0)}" y="${(same[1]+8).toFixed(0)}">${m.n}</text>`}}
+   else{const same=st.m.filter(q=>q[0]===key).map(q=>spot(P(q[1]))).sort((x,y)=>y[2]-x[2])[0];if(same[2]>14||hit(key))tx+=`<text x="${same[0].toFixed(0)}" y="${(same[1]+8).toFixed(0)}">${m.n}</text>`}}
   done[key]=1});
  const od=path(P(st.o));
  return`<svg class="cut" viewBox="-8 0 616 435" role="${o.tap?'group':'img'}" aria-label="${o.name||'고기 단면 그림'}"><defs>${defs}</defs><path d="${od}" transform="translate(4 12)" fill="#5c1116" opacity=".35"/><path d="${od}" fill="#f8e6dc" stroke="#dcb9ac" stroke-width="3"/>${g}${tx}</svg>`};

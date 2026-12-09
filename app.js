@@ -50,12 +50,14 @@ const tender=()=>{const d=D.tender,[n,,,tx,bn]=d[tz];return`<p class="lead">안�
 
 /* ---------- 맛 점수: 측정값을 39개 부위의 양 끝 사이에서 1~10점으로 바꾼다 ---------- */
 const score=(id,i)=>{const[,,,,lo,hi]=NT[i];return Math.round(1+9*(N[id][i]-lo)/(hi-lo))},ZN=[['lu','윗등심 (1~5번)'],['lm','꽃등심 (6~9번)'],['ll','아래등심 (10~13번)']];
-let vs='',sortBy=0,open=false;
+let vs='',sortBy=0,big=false;
 const bar=(id,i,c,nm)=>`<div class="bar ${c}">${nm?`<span class="bn">${nm}</span>`:''}<span class="tr"><i style="width:${score(id,i)*10}%"></i></span><b>${score(id,i)}<small>점</small></b></div>`;
-const taste=p=>{const q=vs&&vs!==p.id?cutOf(vs):null;return`<p class="lead">10점이 가장 높습니다.${NA[p.id]?' '+NA[p.id][1]:''}</p>
+// 맛 점수는 평소에 한 줄로 작게, 누르면 자세히
+const taste=p=>{const q=vs&&vs!==p.id?cutOf(vs):null;if(!big&&!q)return`<button class="tmini" data-big aria-expanded="false">${NT.map(([n],i)=>`<span><span class="tn">${n} <b>${score(p.id,i)}</b></span><span class="tr"><i style="width:${score(p.id,i)*10}%"></i></span></span>`).join('')}<span class="tmore">자세히 보기 ▾</span></button>`;
+ return`${q?'':'<button class="tless" data-big aria-expanded="true">작게 보기 ▴</button>'}<p class="lead">10점이 가장 높습니다.${NA[p.id]?' '+NA[p.id][1]:''}</p>
  <div class="score">${NT.map(([n,t,m,u],i)=>`<div class="sc" title="${m} ${N[p.id][i].toFixed(1)}${u}"><div class="sn"><b>${n}</b><span>${t}</span></div><div>${bar(p.id,i,'me',q?p.n:'')}${q?bar(q.id,i,'vs',q.n):''}</div></div>`).join('')}</div>
  <label class="vsl">다른 부위와 비교 <select id="vs"><option value="">부위 고르기</option>${R.map(([r])=>`<optgroup label="${r}">${P.filter(x=>x.r===r&&x.id!==p.id).map(x=>`<option value="${x.id}"${q===x?' selected':''}>${x.n}</option>`).join('')}</optgroup>`).join('')}</select></label>
- <details id="rank"${open?' open':''}><summary>전체 부위 점수표</summary><p class="lead">항목을 누르면 점수가 높은 순서로, 부위를 누르면 그 부위로 갑니다.</p><table><thead><tr><th scope="col">부위</th>${NT.map(([n],i)=>`<th scope="col"${i===sortBy?' aria-sort="descending"':''}><button data-s="${i}">${n}</button></th>`).join('')}</tr></thead><tbody>${[...P].sort((x,y)=>score(y.id,sortBy)-score(x.id,sortBy)).map(x=>`<tr${x===p?' class="on"':''}><th scope="row"><button data-cut="${x.id}">${x.n}${NA[x.id]?'*':''}</button></th>${NT.map((_,i)=>`<td${i===sortBy?' class="by"':''}>${score(x.id,i)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">* 여러 부위의 평균</p></details>
+ <p class="more"><a href="#rank">전체 부위 점수표 보기 →</a></p>
  <details><summary>점수는 어떻게 매겼나요?</summary><p class="lead">한우 25마리(등급마다 5마리)를 39개 부위로 나눠 잰 평균값을 1~10점으로 바꿨습니다. 가장 낮은 부위가 1점, 가장 높은 부위가 10점입니다.</p><dl>${NT.map(([n,,m,u],i)=>`<dt>${n}</dt><dd>${m} ${N[p.id][i].toFixed(1)}${u}</dd>`).join('')}</dl><p class="lead">육향은 직접 잰 값이 없어, 붉은 고기 맛과 관련 있는 철분으로 어림했습니다. 실제 맛은 등급, 숙성, 굽는 정도에 따라 달라집니다. 수입육은 다를 수 있습니다.</p><p class="note">자료: 한우자조금관리위원회, 「한우의 육질등급별 39개 소분할육의 영양성분 및 품질 조사」 (2015)</p></details>`};
 const cook=p=>`<ol class="cook">${E[p.id].map(([n,t],i)=>`<li><b>${n}</b>${i?'':' <span class="tag mid">추천</span>'}<br>${t}</li>`).join('')}</ol>`;
 const pick=p=>{const d=D[p.g],t=p.id==='tender';return`<dl><dt class="g">고를 것</dt><dd>${p.p}</dd><dt class="b">피할 것</dt><dd>${p.x}</dd></dl>`
@@ -77,13 +79,17 @@ const drawCut=same=>{const p=cutOf(cid);
  const l=parts(p);$('cut').innerHTML=`<h2>${p.n}</h2><p class="en">${p.en}</p><p class="lead">${p.d}</p><div class="row toc" role="group" aria-label="이 부위 내용 바로 가기">${[...l,...(p.c.length?[['cutvid','영상']]:[]),['cutmine','내 기록']].map(([k,n])=>`<button class="chip" data-to="${k}">${k==='spot'?'위치':k==='look'?'생김새':n}</button>`).join('')}</div>`+l.map(([k,n,h])=>`<section class="part" id="p-${k}"><h3>${n}</h3>${h}</section>`).join('');$('cutvid').hidden=!p.c.length;
  if(same===true)return;cutMine();if(view==='cuts')cutScene.set(p.c)};
 $('cut').addEventListener('change',e=>{if(e.target.id==='vs'){vs=e.target.value;drawCut(true);$('vs').focus({preventScroll:true})}});
-$('cut').addEventListener('toggle',e=>{if(e.target.id==='rank')open=e.target.open},true);
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
-$('cut').addEventListener('click',e=>{const to=e.target.closest('[data-to]'),so=e.target.closest('[data-s]'),go=e.target.closest('[data-cut]');
+$('cut').addEventListener('click',e=>{const bg=e.target.closest('[data-big]');if(bg){big=!big;drawCut(true);$('cut').querySelector('[data-big]').focus({preventScroll:true});return}
+ const to=e.target.closest('[data-to]'),so=e.target.closest('[data-s]'),go=e.target.closest('[data-cut]');
  if(to){($('p-'+to.dataset.to)||$(to.dataset.to)).scrollIntoView({behavior:calm(),block:'start'});return}
  if(so){sortBy=+so.dataset.s;drawCut(true);$('cut').querySelector(`[data-s="${sortBy}"]`).focus({preventScroll:true});return}
- if(go){use=null;cid=go.dataset.cut;reg=cutOf(cid).r;open=false;drawCow();drawCut();$('detail').scrollIntoView({block:'start'});return}
+ if(go){use=null;cid=go.dataset.cut;reg=cutOf(cid).r;drawCow();drawCut();$('detail').scrollIntoView({block:'start'});return}
  const z=e.target.closest('[data-z]'),m=e.target.closest('[data-m]'),n=e.target.closest('.sl');if(n){setBone(+n.dataset.n);location.hash='loin';return}if(!z&&!m)return;if(z)tz=+z.dataset.z;else tm=!tm;drawCut(true);$('cut').querySelector(z?`button[data-z="${tz}"]`:'[data-m]').focus({preventScroll:true})});
+
+/* ---------- 전체 부위 점수표 ---------- */
+const drawRank=()=>{const p=cutOf(cid);$('rankbox').innerHTML=`<p class="lead">10점이 가장 높습니다. 항목을 누르면 점수가 높은 순서로, 부위를 누르면 그 부위로 갑니다.</p><table><thead><tr><th scope="col">부위</th>${NT.map(([n],i)=>`<th scope="col"${i===sortBy?' aria-sort="descending"':''}><button data-s="${i}">${n}</button></th>`).join('')}</tr></thead><tbody>${[...P].sort((x,y)=>score(y.id,sortBy)-score(x.id,sortBy)).map(x=>`<tr${x===p?' class="on"':''}><th scope="row"><button data-cut="${x.id}">${x.n}${NA[x.id]?'*':''}</button></th>${NT.map((_,i)=>`<td${i===sortBy?' class="by"':''}>${score(x.id,i)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">* 여러 부위의 평균</p>`};
+$('rankbox').addEventListener('click',e=>{const so=e.target.closest('[data-s]'),go=e.target.closest('[data-cut]');if(so){sortBy=+so.dataset.s;drawRank();$('rankbox').querySelector(`[data-s="${sortBy}"]`).focus({preventScroll:true})}else if(go){use=null;cid=go.dataset.cut;reg=cutOf(cid).r;drawCow();drawCut();location.hash='cuts'}});
 const toCut=()=>{const l=cuts();if(l.length&&!l.some(p=>p.id===cid)){cid=l[0].id;drawCut()}drawCow()};
 pickOn($('uses'),'button',k=>{use=k||null;reg=use?null:reg||cutOf(cid).r;toCut()});
 const tapReg=e=>{const g=e.target.closest('.reg');if(!g)return;const r=g.dataset.r;reg=use&&reg===r?null:r;toCut()};
@@ -169,8 +175,8 @@ $('new').onclick=()=>openForm({});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]'),b=e.target.closest('[data-add]');if(a){const r=store.rows.find(x=>x.id===a.dataset.rec);if(r)openForm(r)}else if(b){const[c,n]=b.dataset.add.split(':');openForm({cut:c,bone:n||''})}});
 
 /* ---------- 화면 전환 ---------- */
-let view;const VS=['cuts','loin','log','set'];
-const route=first=>{const h=location.hash.slice(1),v=VS.includes(h)?h:'cuts';if(v===view)return;view=v;players.forEach(f=>f());for(const x of VS)$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='cuts')cutScene.set(cutOf(cid).c);if(v==='loin')loinScene.set(C[bone]);if(!first)scrollTo(0,0)};
+let view;const VS=['cuts','rank','loin','log','set'];
+const route=first=>{const h=location.hash.slice(1),v=VS.includes(h)?h:'cuts';if(v===view)return;view=v;players.forEach(f=>f());for(const x of VS)$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='cuts')cutScene.set(cutOf(cid).c);if(v==='rank')drawRank();if(v==='loin')loinScene.set(C[bone]);if(!first)scrollTo(0,0)};
 $('refs').innerHTML=Object.keys(V).map(k=>`<a href="${yt(k)}" target="_blank" rel="noopener"><b>${V[k][2]}</b><span>${V[k][1]}</span></a>`).join('');
 store.on(()=>{drawLog();drawBones();cutMine();boneMine()});
 $('cow').innerHTML=KK.cow();$('legend').innerHTML=K.map(([k,n])=>`<span><i class="${k}"></i>${n}</span>`).join('');drawCow();drawCut();drawLoin();drawFind();quiz();drawLog();route(true);addEventListener('hashchange',()=>route());store.start();
