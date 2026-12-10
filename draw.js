@@ -23,7 +23,7 @@ KK.cut=(st,o={})=>{const id='c'+(uid++),[a,b,c,d]=box(st.o),k=Math.min(570/(c-a)
    +`<path d="${pd}" fill="none" stroke="${key==='lig'||key==='sin'||key==='bo'?'#b3914a':'#7a1219'}" stroke-opacity=".6" stroke-width="2"/>`
    +(o.tint?`<path d="${pd}" fill="${m.c}" fill-opacity=".72"/>`:'')+(hit(key)?`<path d="${pd}" fill="none" stroke="${m.c}" stroke-width="7"/>`:'')+'</g>';
   if(o.label&&!done[key]){if(key==='lig'){const q=spot(p),lx=o.mir?548:52,ly=o.flip?428:32;tx+=`<path d="M${lx},${ly+(o.flip?-22:10)}L${q[0]},${q[1]}" stroke="var(--ink)" stroke-width="2.5"/><text x="${lx}" y="${ly}">떡심</text>`}
-   else{const same=st.m.filter(q=>q[0]===key).map(q=>spot(P(q[1]))).sort((x,y)=>y[2]-x[2])[0];if(same[2]>14||hit(key))tx+=`<text x="${same[0].toFixed(0)}" y="${(same[1]+8).toFixed(0)}">${m.n}</text>`}}
+   else{const same=st.m.filter(q=>q[0]===key).map(q=>spot(P(q[1]))).sort((x,y)=>y[2]-x[2])[0];if(same[2]>14||hit(key)){const an=(KK.AN||{})[m.n];tx+=`<text x="${same[0].toFixed(0)}" y="${(same[1]+(an?-2:8)).toFixed(0)}">${m.n}${an?`<tspan class="an" x="${same[0].toFixed(0)}" dy="1.05em">${an}</tspan>`:''}</text>`}}}
   done[key]=1});
  const od=path(P(st.o));
  return`<svg class="cut" viewBox="-8 0 616 435" role="${o.tap?'group':'img'}" aria-label="${o.name||'고기 단면 그림'}"><defs>${defs}</defs><path d="${od}" transform="translate(4 12)" fill="#5c1116" opacity=".35"/><path d="${od}" fill="#f8e6dc" stroke="#dcb9ac" stroke-width="3"/>${g}${tx}</svg>`};
